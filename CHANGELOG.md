@@ -2,6 +2,14 @@
 
 W tym pliku opisano najważniejsze zmiany w projekcie **Tekken8Access**. Układ jest oparty na formacie [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Projekt używa numeracji wersji zgodnej z dotychczasowymi wydaniami moda; starsze wpisy bez dat zachowują informacje zapisane w źródłowym changelogu.
 
+## [1.8.104-preview] — 2026-12-20
+
+Wersja 1.8.104 przywraca odczyt po aktualizacji Tekken 8 do wersji Steam 27234463. Dostosowano obsługę zakładek menu głównego i poprawiono odczyt nazw salonów na listach znajomych i obserwowanych graczy.
+
+Użytkownik potwierdził działanie moda w grze. Pełny odczyt wszystkich ekranów i trybów pozostaje niezweryfikowany.
+
+Test instalacji na kopii pliku gry objął 71 grup i zakończył się bez błędów. Przeszły też 24 zestawy regresji, testy tekstu oraz dodatkowe testy zakładek, czatu, nazw salonów i wyszukiwania graczy.
+
 ## [1.8.103-preview] — 2026-11-26
 
 ### Historia czatu i wyszukiwanie graczy

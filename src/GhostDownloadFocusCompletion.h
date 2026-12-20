@@ -64,12 +64,18 @@ static void sessionSearchFocusObserve(void*widget,const void*frame,void*animatio
 static void roomChatFocusObserve(void*widget,const void*frame,void*animation);
 static void communitySearchFocusObserve(void*widget,const void*frame,void*animation);
 static void lobbyPauseTabsFocusObserve(void*widget,const void*frame,void*animation);
+static void customizationFocusObserve(void*,const void*,void*);
+static void lobbyHelpFocusObserve(void*,const void*,void*);
+static void lobbyPauseRowsFocusObserve(void*widget,const void*frame,void*animation);
 static void pauseMenuFocusObserve(void*widget,const void*frame,void*animation);
 static void nextOpponentFocusObserve(void*widget,const void*frame,void*animation);
 static void ghostDownloadFocusObserve(void*widget,const void*frame,void*animation){
     roomChatFocusObserve(widget,frame,animation);
     communitySearchFocusObserve(widget,frame,animation);
     lobbyPauseTabsFocusObserve(widget,frame,animation);
+    lobbyPauseRowsFocusObserve(widget,frame,animation);
+    lobbyHelpFocusObserve(widget,frame,animation);
+    customizationFocusObserve(widget,frame,animation);
     pauseMenuFocusObserve(widget,frame,animation);
     nextOpponentFocusObserve(widget,frame,animation);
     loungeJoinRowFocusObserve(widget,frame,animation);

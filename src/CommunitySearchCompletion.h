@@ -24,6 +24,16 @@ static BOOL communitySearchNamed(const void*object,u64*resolved,const WCHAR*name
  if(!*resolved){if(!g_storyFNameCtorOrig)return FALSE;__try{g_storyFNameCtorOrig(resolved,name,0);}__except(1){return FALSE;}}
  u64 actual=0;return *resolved&&rd((const u8*)object+0x18,&actual)&&actual==*resolved;
 }
+// End the old list lifetime at close, never at open: the next list can
+// bind names before its opening animation runs.
+static void communitySearchResetRowsLocked(){
+ g_communitySearchFocused=0;g_communitySearchOwner=0;g_communitySearchIndex=-1;
+ g_communitySearchPending[0]=0;g_communitySearchLastWidget=0;g_communitySearchDue=0;
+ for(int i=0;i<64;i++){
+  CommunitySearchRow&r=g_communitySearchRows[i];
+  r.widget=0;r.owner=0;r.name[0]=0;
+ }
+}
 static void communitySearchScheduleLocked(){
  if(!g_communitySearchFocused||g_communitySearchIndex<0)return;
  for(int i=0;i<64;i++){
@@ -115,7 +125,7 @@ static BOOL communitySearchRootFields(void*widget,const void*owner,const void*kn
   }
   if(!rd(field+0x20,&field))return FALSE;
  }
- return !field&&knownSeen&&*title;
+ return !field&&knownSeen&&(*title||(*non&&*canvasNon));
 }
 static void communitySearchCaptureTextBlock(void*textBlock,WCHAR*out,int cap){
  if(!out||cap<2)return;out[0]=0;
@@ -142,18 +152,21 @@ static void communitySearchRootFocusObserve(void*widget,const void*frame,void*an
      !rd((const u8*)node+0x60,&script)||script.data!=s||script.num!=0x103E||script.max<script.num||script.max>0x10000)continue;
   if(!t.selected){
    AcquireSRWLockExclusive(&g_communitySearchLock);
-   if(g_communityResultWidget==widget){g_communityResultWidget=0;g_communityResultPending[0]=0;g_communityResultLastWidget=0;g_communitySearchPending[0]=0;g_communitySearchLastWidget=0;g_communitySearchFocused=0;g_communitySearchOwner=0;g_communitySearchIndex=-1;}
+   if(g_communityResultWidget==widget){g_communityResultWidget=0;g_communityResultPending[0]=0;g_communityResultLastWidget=0;communitySearchResetRowsLocked();}
    ReleaseSRWLockExclusive(&g_communitySearchLock);return;
   }
   void*titleBlock=0,*nonBlock=0,*canvasNon=0;if(!communitySearchRootFields(widget,owner,listProperty,&titleBlock,&nonBlock,&canvasNon))return;
   WCHAR title[768]={0},empty[768]={0},text[1536]={0};communitySearchCaptureTextBlock(titleBlock,title,768);
-  if(canvasNon&&nonBlock&&communitySearchVerifyTextLayout()&&communitySearchDerivesFrom(canvasNon,&g_communityWidgetClass,(const WCHAR*)L"Widget")){
+  BOOL emptyVisible=FALSE;
+  if(canvasNon&&communitySearchVerifyTextLayout()&&communitySearchDerivesFrom(canvasNon,&g_communityWidgetClass,(const WCHAR*)L"Widget")){
    u8 visibility=255;__try{visibility=g_communitySearchVisibility(canvasNon);}__except(1){visibility=255;}
-   if(visibility==0||visibility==3||visibility==4)communitySearchCaptureTextBlock(nonBlock,empty,768);
+   emptyVisible=visibility==0||visibility==3||visibility==4;
+   if(emptyVisible&&nonBlock)communitySearchCaptureTextBlock(nonBlock,empty,768);
   }
   if(title[0])extendedAppend(text,1536,title);
   if(empty[0]&&!extendedEqual(title,empty))extendedAppend(text,1536,empty);
   AcquireSRWLockExclusive(&g_communitySearchLock);g_communityResultWidget=widget;
+  if(emptyVisible)communitySearchResetRowsLocked();
   if(text[0]&&(g_communityResultLastWidget!=widget||g_communityResultLastGeneration!=g_globalNativeStopGeneration||!extendedEqual(g_communityResultLast,text))){
    if(!extendedEqual(g_communityResultPending,text)){copyW(g_communityResultPending,1536,text);g_communityResultDue=GetTickCount64()+60;}
   }else g_communityResultPending[0]=0;

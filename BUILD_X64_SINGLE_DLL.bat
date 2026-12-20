@@ -3,7 +3,7 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 
 rem ============================================================
-rem Tekken 8 Access v1.8.104-preview - SINGLE dinput8.dll
+rem Tekken 8 Access v1.8.106-preview - SINGLE dinput8.dll
 rem Auto-detect Visual Studio / Build Tools and configure x64 MSVC
 rem ============================================================
 
@@ -91,7 +91,7 @@ set "CFLAGS=/nologo /c /O2 /MT /GS- /GR- /DUNICODE /D_UNICODE"
 
 echo.
 echo ============================================================
-echo Tekken 8 Access v1.8.104-preview - SINGLE dinput8.dll
+echo Tekken 8 Access v1.8.106-preview - SINGLE dinput8.dll
 echo ============================================================
 echo.
 

@@ -40,6 +40,7 @@ static PFN_CusText g_cusHeadingOrig=0;
 static PFN_CusTextByte g_cusMenu2Orig=0;
 static void* g_cusHelpOwner=0;
 static void* g_cusHeadingOwner=0;
+static u32 g_cusHelpGeneration=0,g_cusHeadingGeneration=0;
 static WCHAR g_cusLastHelp[1024];
 static WCHAR g_cusLastHeading[512];
 
@@ -67,23 +68,25 @@ static void cusAppendPart(WCHAR*out,int cap,const WCHAR*part){
     optionsAppendW(out,cap,p,part);
 }
 static void cusAddHelpTap(void*self,const FStringRaw*a,const FStringRaw*b){
-    if(g_cusAddHelpOrig)g_cusAddHelpOrig(self,a,b);
     WCHAR x[512],y[512],out[1024];x[0]=y[0]=out[0]=0;
     BOOL hx=cusResolve(a,x,512),hy=cusResolve(b,y,512);
+    if(g_cusAddHelpOrig)g_cusAddHelpOrig(self,a,b);
     if(hx)cusAppendPart(out,1024,x);if(hy&&!cusTextEq(x,y))cusAppendPart(out,1024,y);
     if(!out[0])return;
-    if(g_cusHelpOwner==self&&cusTextEq(out,g_cusLastHelp))return;
-    g_cusHelpOwner=self;copyW(g_cusLastHelp,1024,out);queueSpeech(out);
+    if(g_cusHelpGeneration==g_globalNativeStopGeneration&&g_cusHelpOwner==self&&cusTextEq(out,g_cusLastHelp))return;
+    g_cusHelpGeneration=g_globalNativeStopGeneration;g_cusHelpOwner=self;copyW(g_cusLastHelp,1024,out);queueSpeech(out);
 }
 static void cusHeadingTap(void*self,const FStringRaw*text){
+    WCHAR out[512];out[0]=0;BOOL have=cusResolve(text,out,512);
     if(g_cusHeadingOrig)g_cusHeadingOrig(self,text);
-    WCHAR out[512];out[0]=0;if(!cusResolve(text,out,512))return;
-    if(g_cusHeadingOwner==self&&cusTextEq(out,g_cusLastHeading))return;
-    g_cusHeadingOwner=self;copyW(g_cusLastHeading,512,out);queueSpeech(out);
+    if(!have)return;
+    if(g_cusHeadingGeneration==g_globalNativeStopGeneration&&g_cusHeadingOwner==self&&cusTextEq(out,g_cusLastHeading))return;
+    g_cusHeadingGeneration=g_globalNativeStopGeneration;g_cusHeadingOwner=self;copyW(g_cusLastHeading,512,out);queueSpeech(out);
 }
 static void cusMenu2Tap(void*self,const FStringRaw*text,u8 opaque){
+    WCHAR out[CUS_MENU2_TEXT];out[0]=0;BOOL have=cusResolve(text,out,CUS_MENU2_TEXT);
     if(g_cusMenu2Orig)g_cusMenu2Orig(self,text,opaque);
-    WCHAR out[CUS_MENU2_TEXT];out[0]=0;if(!cusResolve(text,out,CUS_MENU2_TEXT))return;
+    if(!have)return;
     const u64 now=GetTickCount64();
     AcquireSRWLockExclusive(&g_cusMenu2Lock);
     if(g_cusMenu2Owner!=self || !g_cusMenu2LastAdd || now-g_cusMenu2LastAdd>250ULL){

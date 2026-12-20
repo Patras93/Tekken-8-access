@@ -37,6 +37,16 @@ int main(){
  // Closing cancels deferred rows and late captions may not resurrect them.
  root.show(FALSE);CHECK(!g_communityResultWidget&&!g_communitySearchFocused);row.caption(row.row,L"Late closed result");before=spoken;settleWindow();CHECK(spoken==before);
  before=spoken;root.show();expectWindow(L"Updated search results",before);
+ // Reusing a row after close must not replay its old label before rebinding.
+ root.show(FALSE);row.caption(row.row,L"Prebound");root.show();row.focus(row.row);
+ before=spoken;expectWindow(L"Updated search results. 1. Prebound",before);
+ root.show(FALSE);root.show();row.focus(row.row);before=spoken;expectWindow(L"Updated search results",before);
+ row.caption(row.row,L"Fresh");before=spoken;expectWindow(L"1. Fresh",before);
+ // A visible empty state supersedes an already pending row, even without a title.
+ row.caption(row.row,L"Stale");put(root.canvas,0xE5,(u8)4);put(root.widget,0x88,(void*)0);
+ root.show();before=spoken;expectWindow(L"No players found",before);
+ CHECK(!g_communitySearchFocused&&!g_communitySearchPending[0]);
+ put(root.widget,0x88,root.title);put(root.canvas,0xE5,(u8)1);
  // Invalid reflection chains cannot supply unrelated static labels.
  root.show(FALSE);put(root.props[0],0x20,root.props[0]);root.show();CHECK(!g_communityResultWidget&&!g_communityResultPending[0]);put(root.props[0],0x20,root.props[1]);
  put(root.owner,0x50,root.props[1]);root.show();CHECK(!g_communityResultWidget);put(root.owner,0x50,root.props[0]);

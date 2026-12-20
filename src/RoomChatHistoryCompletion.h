@@ -82,6 +82,46 @@ static BOOL roomChatHistoryFocus(void*widget,const void*frame,void*animation,BOO
     !rd((const u8*)widget+otherOff,&other)||other==animation)return FALSE;
  *selected=active;*owner=animOwner;return TRUE;
 }
+static void roomChatScheduleLocked(void*widget,const WCHAR*text){
+ if(text&&text[0]){
+  if(g_roomChatLastWidget!=widget||g_roomChatLastGeneration!=g_globalNativeStopGeneration||!extendedEqual(text,g_roomChatLast)){
+   if(!extendedEqual(text,g_roomChatPending)){copyW(g_roomChatPending,2048,text);g_roomChatDue=GetTickCount64()+60;}
+  }else g_roomChatPending[0]=0;
+ }else{g_roomChatPending[0]=0;g_roomChatLastWidget=0;}
+}
+// ConcreateMessage: Get Message writes local 63, converted at 14B and
+// assigned through local 57 to TB_text.SetText. Never retain the frame.
+static void roomChatNameObserve(void*,const void*frame,void*input){
+ const u8*node=0,*code=0;void*widget=0;const void*owner=0;
+ if(!frame||!input||!rd((const u8*)frame+0x18,&widget)||!widget)return;
+ AcquireSRWLockExclusive(&g_roomChatLock);
+ if(widget==g_roomChatFocused)owner=g_roomChatOwner;
+ ReleaseSRWLockExclusive(&g_roomChatLock);
+ if(!owner||!rd((const u8*)frame+0x10,&node)||!node||!rd((const u8*)frame+0x20,&code))return;
+ TArrayRaw script={};const void*nodeOwner=0;
+ if(!rd(node+0x60,&script)||!script.data||script.num!=0x2DF||script.max<script.num||script.max>0x10000||
+    code!=(const u8*)script.data+0x15E||!rd(node+0x20,&nodeOwner)||nodeOwner!=owner)return;
+ static u64 messageName=0;
+ if(!messageName&&g_storyFNameCtorOrig){__try{g_storyFNameCtorOrig(&messageName,(const WCHAR*)L"ConcreateMessage",0);}__except(1){return;}}
+ if(!roomChatNamed(node,messageName)||!roomChatNamed(owner,g_roomChatClassName))return;
+ const u8*s=(const u8*)script.data;
+ const u8 context[]={0x16,0x19,1},convert[]={0x68},set[]={0x1B},finish[]={0x16,0x19,1};
+ if(!ghostFocusBytes(s,0x14B,convert,1)||!ghostFocusBytes(s,0x15D,context,3)||
+    !ghostFocusBytes(s,0x174,set,1)||!ghostFocusBytes(s,0x18A,finish,3))return;
+ const void*field=0,*fieldOwner=0,*source=0,*arg=0,*dest=0,*value=0;
+ i32 offset=0,size=0;u64 fieldName=0;void*block=0;
+ if(!rd(s+0x130,&source)||!source||!rd(s+0x155,&arg)||source!=arg||
+    !rd(s+0x143,&dest)||!dest||!rd(s+0x182,&value)||dest!=value||
+    !rd(s+0x160,&field)||!field||!ghostFocusProperty(widget,field,&offset,&fieldOwner)||fieldOwner!=owner||
+    !rd((const u8*)field+0x28,&fieldName)||fieldName!=g_roomChatTextName||
+    !rd((const u8*)field+0x3C,&size)||size!=8||!rd((const u8*)widget+offset,&block)||!block)return;
+ WCHAR text[2048]={};FStringRaw raw={};
+ if(!rd((const u8*)input,&raw)||raw.num<0||raw.max<raw.num||raw.num>4096||(raw.num&&!raw.data))return;
+ if(raw.num>1&&!copyFStringAt((const u8*)input,0,text,2048))return;
+ AcquireSRWLockExclusive(&g_roomChatLock);
+ if(widget==g_roomChatFocused&&owner==g_roomChatOwner)roomChatScheduleLocked(widget,text);
+ ReleaseSRWLockExclusive(&g_roomChatLock);
+}
 static void roomChatFocusObserve(void*widget,const void*frame,void*animation){
  BOOL selected=FALSE;const void*owner=0;if(!roomChatHistoryFocus(widget,frame,animation,&selected,&owner))return;
  if(!selected){
@@ -98,11 +138,7 @@ static void roomChatFocusObserve(void*widget,const void*frame,void*animation){
  AcquireSRWLockExclusive(&g_roomChatLock);
  if(g_roomChatFocused!=widget||g_roomChatOwner!=owner){g_roomChatPending[0]=0;g_roomChatLastWidget=0;}
  g_roomChatFocused=widget;g_roomChatOwner=owner;
- if(valid){
-  if(g_roomChatLastWidget!=widget||g_roomChatLastGeneration!=g_globalNativeStopGeneration||!extendedEqual(text,g_roomChatLast)){
-   if(!extendedEqual(text,g_roomChatPending)){copyW(g_roomChatPending,2048,text);g_roomChatDue=GetTickCount64()+60;}
-  }else g_roomChatPending[0]=0;
- }else{g_roomChatPending[0]=0;g_roomChatLastWidget=0;}
+ roomChatScheduleLocked(widget,valid?text:0);
  ReleaseSRWLockExclusive(&g_roomChatLock);
  if(g_roomChatEvents++<32)logN("Room chat actual focused message captured: ",valid?1:0);
 }

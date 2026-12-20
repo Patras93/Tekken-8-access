@@ -3535,6 +3535,9 @@ static BOOL installPolarisPlayerInformationEvents(){
 #include "NextOpponentCompletion.h"
 #include "PauseMenuCompletion.h"
 #include "LobbyPauseTabsCompletion.h"
+#include "LobbyHelpCompletion.h"
+#include "LobbyPauseRowsCompletion.h"
+#include "CustomizationFocus.h"
 
 static void processSpeech(){
     // The game's own native StopSpeaking event is a stronger signal than any
@@ -3551,12 +3554,12 @@ static void processSpeech(){
     commandListHeadingDrain(local,8192);
     comboChallengeCompletionDrain(local,8192);
     commandListHelpCompletionDrain(local,8192);
-    customizationTextCompletionDrain(local,8192);
-    customizationExactTextCompletionDrain(local,8192);
     practiceCombatEventDrain(local,8192);
     // v1.8.72: after native StopSpeaking, consume stale per-module payloads
     // for a short fence instead of allowing them to restart speech one cycle later.
     if(globalNativeStopFenceDrain(local,8192,legacyReady))return;
+    customizationExactTextCompletionDrain(local,8192);
+    customizationTextCompletionDrain(local,8192);
     downloadedGhostDrain(local,8192);
     nextOpponentDrain(local,8192);
     lobbyRegionDrain(local,8192);
@@ -3572,7 +3575,9 @@ static void processSpeech(){
     sessionMenuFocusDrain(local,8192);
     rankDrain(local,8192);
     pauseMenuDrain(local,8192);
-    lobbyPauseTabsDrain(local,8192);
+    // A tab switch can also select its first item in the same frame.
+    // Wait for both short settle timers so NVDA does not cancel the title.
+    lobbyPauseSelectionDrain(local,8192);
     roomChatDrain(local,8192);
     communitySearchDrain(local,8192);
     if(local[0])globalNativeNoteSpecificSpeech(local);
@@ -3595,7 +3600,7 @@ static BOOL verifyBuild(){
     if(ts!=kExpectedPeTimestamp||sz!=kExpectedSizeOfImage){append("ERROR: unsupported Polaris build; exact event callsites will not be patched.\r\n");return FALSE;}return TRUE;
 }
 static DWORD WINAPI readerThread(LPVOID){
-    append("UIReader v1.8.104-preview Downloaded Ghost unique hook ownership, corrected native record ABI and settled speech.\r\n");
+    append("UIReader v1.8.106-preview Downloaded Ghost unique hook ownership, corrected native record ABI and settled speech.\r\n");
     if(!verifyBuild())return 10;
     if(!loadEmbeddedLocalization()){append("ERROR: localization data unavailable; event channel not installed.\r\n");return 11;}
     if(!installPolarisMenuEvents())return 12;
@@ -3693,7 +3698,9 @@ static DWORD WINAPI readerThread(LPVOID){
     if(!installStoryMessageNoticeCompletion())append("WARNING: Story Message/Notice completion unavailable; previous Story channels remain active.\r\n");
     if(!installPauseMenuCompletion())append("WARNING: Pause menu reader could not initialize.\r\n");
     if(!installLobbyPauseTabsCompletion())append("WARNING: Lobby pause tabs reader could not initialize.\r\n");
+    if(!installLobbyPauseRowsCompletion())append("WARNING: Lobby shortcut and map reader could not initialize.\r\n");
     if(!installNativeTextBlockReader())append("WARNING: Native displayed-text reader unavailable.\r\n");
+    if(!installLobbyHelpCompletion())append("WARNING: Lobby help unavailable.\r\n");
     if(!installCommunitySearchCompletion())append("WARNING: Community player search reader could not initialize.\r\n");
     if(!installRoomChatHistoryCompletion())append("WARNING: Room chat history reader could not initialize.\r\n");
     if(!installStoryMoviePlayerSubtitleCompletion())append("WARNING: Story MoviePlayer subtitle completion unavailable; previous Story channels remain active.\r\n");
@@ -3715,14 +3722,14 @@ static DWORD WINAPI readerThread(LPVOID){
 }
 
 extern "C" void WINAPI Tekken8UIReader_SetModule(HMODULE self){g_self=self;}
-extern "C" DWORD WINAPI Tekken8UIReader_GetVersion(LPVOID){return 18104U;}
+extern "C" DWORD WINAPI Tekken8UIReader_GetVersion(LPVOID){return 18106U;}
 extern "C" DWORD WINAPI Tekken8UIReader_Start(LPVOID hostPtr){
     UIReaderHostV169*host=(UIReaderHostV169*)hostPtr;
     if(host&&host->size>=sizeof(UIReaderHostV162)){
         g_hostTest=host->test;g_hostSpeak=host->speak;g_hostLog=host->log;
         if(host->size>=sizeof(UIReaderHostV169))g_hostCancel=host->cancel;
     }
-    append("Tekken8UIReader v1.8.104-preview configured: battle round events and exact indexed Combo Challenge step plus all v1.8.76 channels. In-game verification pending.\r\n");return 0;
+    append("Tekken8UIReader v1.8.106-preview configured: battle round events and exact indexed Combo Challenge step plus all v1.8.76 channels. In-game verification pending.\r\n");return 0;
 }
 extern "C" DWORD WINAPI Tekken8UIReader_Run(LPVOID){
     __try{return readerThread(0);}__except(1){append("SEH: exact-event reader stopped after a guarded exception.\r\n");return 99;}

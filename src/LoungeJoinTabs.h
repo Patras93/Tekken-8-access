@@ -46,10 +46,12 @@ static BOOL loungeJoinTabTextSite(void*textBlock,const void*frame,void**tab,cons
 }
 static void communitySearchTextObserve(void*textBlock,const void*frame,void*input);
 static void lobbyPauseTabsTextObserve(void*textBlock,const void*frame,void*input);
+static void lobbyPauseRowsTextObserve(void*textBlock,const void*frame,void*input);
 static void pauseMenuTextObserve(void*textBlock,const void*frame,void*input);
 static void loungeJoinTabTextObserve(void*textBlock,const void*frame,void*input){
  communitySearchTextObserve(textBlock,frame,input);
  lobbyPauseTabsTextObserve(textBlock,frame,input);
+ lobbyPauseRowsTextObserve(textBlock,frame,input);
  pauseMenuTextObserve(textBlock,frame,input);
  lobbyRegionTextObserve(textBlock,frame,input);
  lobbySalonConditionObserve(textBlock,frame,input);

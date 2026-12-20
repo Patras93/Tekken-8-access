@@ -2,6 +2,17 @@
 
 W tym pliku opisano najważniejsze zmiany w projekcie **Tekken8Access**. Układ jest oparty na formacie [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/). Projekt używa numeracji wersji zgodnej z dotychczasowymi wydaniami moda; starsze wpisy bez dat zachowują informacje zapisane w źródłowym changelogu.
 
+## [1.8.106-preview] — 2026-12-20
+
+Wersja 1.8.106 dla Tekken 8 na Steam (build 27234463) zawiera też poprawki z lokalnej wersji 1.8.105.
+
+- W pauzie salonu online czytnik odczytuje skróty, przyciski mapy, tematy pomocy i ich podmenu. Przy zmianie zakładki jej nazwa i pierwsza pozycja mogą zostać wypowiedziane razem.
+- W personalizacji dodano odczyt zakładek postaci i przycisków personalizacji gracza.
+- Historia czatu w pokoju odczytuje również wiadomości, których treść pojawia się po zaznaczeniu wiersza.
+- Wyszukiwanie graczy usuwa poprzednie nicki po zamknięciu wyników i lepiej obsługuje pustą listę.
+
+Użytkownik potwierdził działanie moda w grze. Przeszły 32 zestawy testów i kontrola instalacji 73 grup odczytu na kopii gry. Dostępność pozostaje częściowa, między innymi w podmenu personalizacji i podczas walki.
+
 ## [1.8.104-preview] — 2026-12-20
 
 Wersja 1.8.104 przywraca odczyt po aktualizacji Tekken 8 do wersji Steam 27234463. Dostosowano obsługę zakładek menu głównego i poprawiono odczyt nazw salonów na listach znajomych i obserwowanych graczy.

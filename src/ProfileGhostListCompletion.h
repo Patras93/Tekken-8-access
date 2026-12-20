@@ -112,8 +112,9 @@ static void profileGhostRegisterProperty(const void*frame,BOOL fighter){
     ReleaseSRWLockExclusive(&g_profileGhostPropertyLock);
     if(g_profileGhostPropertyEvents++<16)logN("Profile Ghost resolved property registered (name=0 fighter=1): ",fighter?1:0);
 }
+static void roomChatNameObserve(void*,const void*,void*);
 static void communitySearchNameObserve(void*out,const void*frame,void*text);
-static void profileGhostNameObserve(void*out,const void*frame,void*text){communitySearchNameObserve(out,frame,text);loungeJoinTextObserve(out,frame,text);lobbySalonNameObserve(out,frame,text);profileGhostRegisterProperty(frame,FALSE);}
+static void profileGhostNameObserve(void*out,const void*frame,void*text){roomChatNameObserve(out,frame,text);communitySearchNameObserve(out,frame,text);loungeJoinTextObserve(out,frame,text);lobbySalonNameObserve(out,frame,text);profileGhostRegisterProperty(frame,FALSE);}
 static void profileGhostFighterObserve(void*,const void*frame,void*){profileGhostRegisterProperty(frame,TRUE);}
 static BOOL profileGhostFocusedText(void*widget,i32 index,WCHAR*out,int cap){
     if(!widget||index<0||index>=128||!out||cap<2)return FALSE;

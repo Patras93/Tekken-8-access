@@ -107,8 +107,8 @@ static void startUIReaderNonFatal() {
 
     writeSiblingLogAppend(g_self, kLogName,
         g_uiReaderStarted
-            ? "UIReader: refreshing v1.8.104 host speech callbacks.\r\n"
-            : "UIReader: SINGLE-DLL direct configuration of v1.8.104-preview Polaris exact-event reader.\r\n");
+            ? "UIReader: refreshing v1.8.106 host speech callbacks.\r\n"
+            : "UIReader: SINGLE-DLL direct configuration of v1.8.106-preview Polaris exact-event reader.\r\n");
 
     DWORD rr = Tekken8UIReader_Start(&g_readerHost);
     logCode(g_self, kLogName, "UIReader: Tekken8UIReader_Start returned=", rr);
@@ -148,7 +148,7 @@ extern "C" void WINAPI Tekken8Accessibility_SetModule(HMODULE self) {
 
 extern "C" DWORD WINAPI Tekken8Accessibility_Start(LPVOID) {
     // clear old log once at start
-    writeSiblingLog(g_self, kLogName, "Tekken8Access v1.8.104-preview SINGLE dinput8 - STEAM BUILD 27234463 COMPATIBILITY\r\n");
+    writeSiblingLog(g_self, kLogName, "Tekken8Access v1.8.106-preview SINGLE dinput8 - STEAM BUILD 27234463 COMPATIBILITY\r\n");
     writeSiblingLogAppend(g_self, kLogName, "Tekken8Accessibility_Start called.\r\n");
 
     // Install the exact Polaris UI event channel immediately, before waiting for

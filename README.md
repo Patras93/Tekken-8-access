@@ -2,11 +2,16 @@
 
 Tekken8Access to eksperymentalny mod dostępności dla **Tekken 8**, który przekazuje tekst i wybrane informacje interfejsu do czytnika ekranu. Projekt skupia się przede wszystkim na menu, konfiguracji trybów, listach, dialogach i komunikatach gry.
 
-Aktualna wersja: **1.8.104-preview**.
+Aktualna wersja: **1.8.106-preview**.
 
-[Pobierz paczkę 1.8.104](https://github.com/Patras93/Tekken-8-access/releases/download/v1.8.104/Tekken8Access_v1.8.104-preview-release.zip) · [Opis wydania](https://github.com/Patras93/Tekken-8-access/releases/tag/v1.8.104).
+[Pobierz paczkę 1.8.106](https://github.com/Patras93/Tekken-8-access/releases/download/v1.8.106/Tekken8Access_v1.8.106-preview-release.zip) · [Opis wydania](https://github.com/Patras93/Tekken-8-access/releases/tag/v1.8.106).
 
-Wersja 1.8.104 przywraca odczyt po aktualizacji Tekken 8 do wersji Steam 27234463. Dostosowano obsługę zakładek menu głównego i poprawiono odczyt nazw salonów na listach znajomych i obserwowanych graczy.
+Wersja 1.8.106 dla Tekken 8 na Steam (build 27234463) zawiera też poprawki z lokalnej wersji 1.8.105.
+
+- W pauzie salonu online czytnik odczytuje skróty, przyciski mapy, tematy pomocy i ich podmenu. Przy zmianie zakładki jej nazwa i pierwsza pozycja mogą zostać wypowiedziane razem.
+- W personalizacji dodano odczyt zakładek postaci i przycisków personalizacji gracza.
+- Historia czatu w pokoju odczytuje również wiadomości, których treść pojawia się po zaznaczeniu wiersza.
+- Wyszukiwanie graczy usuwa poprzednie nicki po zamknięciu wyników i lepiej obsługuje pustą listę.
 
 > [!IMPORTANT]
 > Mod nie zapewnia jeszcze pełnej dostępności całej gry. Obsługa poszczególnych ekranów może być częściowa, a po aktualizacji Tekken 8 wymagane może być dostosowanie punktów integracji.
@@ -26,7 +31,7 @@ Mod potrafi również użyć `Tolk.dll` jako zapasowego mechanizmu mowy. Paczka 
 - PE timestamp: `0x6B180FFF`; SizeOfImage: `0x0A7B0000`.
 - SHA-256 `Polaris-Win64-Shipping.exe`: `40143996CF07FBDC9232DFB9470F88B4EF5B9AF3035C8AA48B358D11125AE305`.
 
-Wydanie 1.8.104 jest przeznaczone dla powyższego buildu. Starsze wydania moda mają inne adresy przechwyceń i nie obsługują tej aktualizacji. Mod nadal sprawdza tożsamość buildu oraz bajty i cele poszczególnych wywołań; nie wyłączono zabezpieczeń zgodności.
+Wydanie 1.8.106 jest przeznaczone dla powyższego buildu. Mod nadal sprawdza tożsamość buildu oraz bajty i cele poszczególnych wywołań; nie wyłączono zabezpieczeń zgodności.
 
 ## Instalacja
 
@@ -99,17 +104,19 @@ Przed opublikowaniem logów sprawdź, czy nie zawierają danych, których nie ch
 
 ## Budowanie ze źródeł
 
+[Pobierz kod źródłowy 1.8.106](https://github.com/Patras93/Tekken-8-access/releases/download/v1.8.106/Tekken8Access_v1.8.106-source.zip).
+
 Wymagane są:
 
 - Visual Studio albo Visual Studio Build Tools z zestawem **Desktop development with C++**;
 - MSVC dla x64;
 - Windows SDK, w tym `rc.exe`.
 
-Do odtworzenia tabeli lokalizacji potrzebujesz Pythona 3 i [paczki wydania 1.8.104](https://github.com/Patras93/Tekken-8-access/releases/download/v1.8.104/Tekken8Access_v1.8.104-preview-release.zip). Zapisz ZIP w katalogu projektu. Poniższe polecenia odczytują zasób z DLL bez jej uruchamiania i sprawdzają sumy SHA-256.
+Do odtworzenia tabeli lokalizacji potrzebujesz Pythona 3 i [paczki wydania 1.8.106](https://github.com/Patras93/Tekken-8-access/releases/download/v1.8.106/Tekken8Access_v1.8.106-preview-release.zip). Zapisz ZIP w katalogu projektu. Poniższe polecenia odczytują zasób z DLL bez jej uruchamiania i sprawdzają sumy SHA-256.
 
 ```bat
 python -m pip install pefile
-python prepare_data.py Tekken8Access_v1.8.104-preview-release.zip
+python prepare_data.py Tekken8Access_v1.8.106-preview-release.zip
 ```
 
 Następnie uruchom kompilację w katalogu projektu. Skrypt czyści katalogi `obj`, `bin` i `release`.

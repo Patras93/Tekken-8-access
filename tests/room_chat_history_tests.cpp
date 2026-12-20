@@ -11,6 +11,16 @@ struct ChatFixture{
   put(node,0x20,owner);TArrayRaw a={script,0x45,0x45};put(node,0x60,a);script[0]=script[0x1D]=0x1C;script[9]=script[0x26]=1;script[0x12]=0x16;script[0x13]=0x5F;script[0x42]=4;script[0x43]=0x0B;script[0x44]=0x53;
   const u8 args[]={0x1E,0,0,0,0,0x1D,0,0,0,0,0x24,0,0x1E,0,0,0x80,0x3F,0x28,0x16};memcpy(script+0x2F,args,19);
  }
+ void late(u8*object,const wchar_t*message,BOOL wrong=FALSE){
+  u8 body[0x2DF]={},fn[0x80]={},f[0x90]={};TArrayRaw a={body,0x2DF,0x2DF};
+  put(fn,0x18,nameId(L"ConcreateMessage"));put(fn,0x20,owner);put(fn,0x60,a);
+  put(f,0x10,fn);put(f,0x18,object);put(f,0x20,body+0x15E);
+  body[0x14B]=0x68;body[0x15D]=body[0x18A]=0x16;body[0x15E]=body[0x18B]=0x19;
+  body[0x15F]=body[0x18C]=1;body[0x174]=0x1B;
+  put(body,0x130,props[0]);put(body,0x155,props[0]);put(body,0x143,props[1]);put(body,0x182,props[1]);put(body,0x160,props[wrong?0:2]);
+  wchar_t buf[100];wcscpy_s(buf,message);i32 len=(i32)wcslen(buf)+1;FStringRaw input={(WCHAR*)buf,len,len};
+  profileGhostNameObserve(0,f,&input);memset(buf,0,sizeof(buf));
+ }
  void caption(u8*object,const wchar_t*s){put(object==row?text:otherText,0x170,W(s));}
  void focus(u8*object,BOOL selected=TRUE){put(node,0x18,nameId(selected?L"PlaySelectAnimation":L"PlayNormalAnimation"));put(script,0xA,props[selected?1:0]);put(script,0x27,props[selected?0:1]);script[0x35]=selected?0:1;put(frame,0x18,object);put(frame,0x10,node);put(frame,0x20,script+0x42);ghostDownloadFocusObserve(object,frame,selected?hover:normal);}
 };
@@ -18,6 +28,10 @@ static void chatSettle(){if(g_globalNativeStopGeneration!=g_globalNativeStopHand
 static void chatExpect(const wchar_t*s,int before){chatSettle();CHECK(spoken==before+1&&extendedEqual(heard,W(s)));}
 int main(){g_hostTest=readerTest;g_hostSpeak=readerSpeak;g_hostCancel=readerCancel;g_storyFNameCtorOrig=names;g_nativeTextBlockReaderReady=TRUE;g_onlineStructFTextToString=chatConvert;g_unrealStringFree=0;ChatFixture f;
  f.focus(f.row);CHECK(g_roomChatFocused==f.row&&!g_roomChatPending[0]);
+ int prior=spoken;f.late(f.other,L"Not focused");f.late(f.row,L"Not TB_text",TRUE);chatSettle();CHECK(spoken==prior);
+ f.late(f.row,L"Late message");chatExpect(L"Late message",prior);
+ prior=spoken;f.late(f.row,L"Stale");f.late(f.row,L"");chatSettle();CHECK(spoken==prior);
+ f.focus(f.row,FALSE);f.late(f.row,L"Closed");chatSettle();CHECK(spoken==prior);
  wchar_t transient[]=L"Alice";f.caption(f.row,transient);f.focus(f.row);memset(transient,0,sizeof(transient));int before=spoken;queueSpeech(W(L"Old help"));++g_globalNativeStopGeneration;chatExpect(L"Alice",before);
  before=spoken;f.caption(f.row,L"Alice");f.focus(f.row);chatSettle();CHECK(spoken==before);
  f.caption(f.row,L"Bob");f.focus(f.row);CHECK(g_roomChatPending[0]);f.caption(f.row,L"Alice");f.focus(f.row);chatSettle();CHECK(spoken==before&&!g_roomChatPending[0]);

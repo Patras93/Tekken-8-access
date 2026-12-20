@@ -1,4 +1,4 @@
-'''Recover the build resource from the verified 1.8.104 release without executing it.'''
+'''Recover the build resource from the verified 1.8.106 release without executing it.'''
 import hashlib
 from pathlib import Path
 import sys
@@ -7,13 +7,13 @@ import pefile
 
 def check(data, expected):
     if hashlib.sha256(data).hexdigest() != expected:
-        raise SystemExit('Unexpected SHA-256. Use the official v1.8.104 release ZIP.')
+        raise SystemExit('Unexpected SHA-256. Use the official v1.8.106 release ZIP.')
 
 if len(sys.argv) != 2:
     raise SystemExit('Usage: python prepare_data.py path-to-release.zip')
 with zipfile.ZipFile(sys.argv[1]) as archive:
     dll = archive.read('dinput8.dll')
-check(dll, 'f759b38bcf2ccf98a7622ec789173991fe85ea7b1e73b99deed7a27f89fe294a')
+check(dll, '96cd8d5c687de480d96a8c796708fd1651d80f7793b5d34378ecb5b7082b16c1')
 pe = pefile.PE(data=dll, fast_load=True)
 pe.parse_data_directories(directories=[pefile.DIRECTORY_ENTRY['IMAGE_DIRECTORY_ENTRY_RESOURCE']])
 resource, = [lang.data.struct for group in pe.DIRECTORY_ENTRY_RESOURCE.entries

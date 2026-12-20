@@ -105,7 +105,14 @@ Wymagane są:
 - MSVC dla x64;
 - Windows SDK, w tym `rc.exe`.
 
-Uruchom w katalogu projektu:
+Do odtworzenia tabeli lokalizacji potrzebujesz Pythona 3 i [paczki wydania 1.8.104](https://github.com/Patras93/Tekken-8-access/releases/download/v1.8.104/Tekken8Access_v1.8.104-preview-release.zip). Zapisz ZIP w katalogu projektu. Poniższe polecenia odczytują zasób z DLL bez jej uruchamiania i sprawdzają sumy SHA-256.
+
+```bat
+python -m pip install pefile
+python prepare_data.py Tekken8Access_v1.8.104-preview-release.zip
+```
+
+Następnie uruchom kompilację w katalogu projektu. Skrypt czyści katalogi `obj`, `bin` i `release`.
 
 ```bat
 BUILD_X64_SINGLE_DLL.bat
@@ -119,7 +126,7 @@ release\dinput8.dll
 
 Katalog `release` powinien zawierać dokładnie jeden plik moda.
 
-Testy jednostkowe można uruchomić poleceniem:
+Testy obsługi tekstu uruchomisz poleceniem
 
 ```bat
 BUILD_TESTS.bat

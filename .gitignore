@@ -1,0 +1,10 @@
+/bin/
+/obj/
+/release/
+/test-output/
+/runtime-data/
+*.log
+*.dll
+*.exe
+*.obj
+*.pdb

@@ -2,11 +2,11 @@
 
 Tekken8Access to eksperymentalny mod dostępności dla **Tekken 8**, który przekazuje tekst i wybrane informacje interfejsu do czytnika ekranu. Projekt skupia się przede wszystkim na menu, konfiguracji trybów, listach, dialogach i komunikatach gry.
 
-Aktualna wersja: **1.8.103-preview**.
+Aktualna wersja: **1.8.104-preview**.
 
-[Pobierz paczkę 1.8.103](https://github.com/Patras93/Tekken-8-access/releases/download/v1.8.103/Tekken8Access_v1.8.103-preview-release.zip) · [Opis wydania](https://github.com/Patras93/Tekken-8-access/releases/tag/v1.8.103).
+[Pobierz paczkę 1.8.104](https://github.com/Patras93/Tekken-8-access/releases/download/v1.8.104/Tekken8Access_v1.8.104-preview-release.zip) · [Opis wydania](https://github.com/Patras93/Tekken-8-access/releases/tag/v1.8.104).
 
-Wersja 1.8.103 dodaje odczyt zaznaczonych wiadomości historii czatu otwieranej przyciskiem X w pokoju oraz okna wyników i nicków po wyszukiwaniu graczy w społeczności. Kompilacja i testy przeszły; działanie nowych ekranów z NVDA wymaga jeszcze potwierdzenia w grze.
+Wersja 1.8.104 przywraca odczyt po aktualizacji Tekken 8 do wersji Steam 27234463. Dostosowano obsługę zakładek menu głównego i poprawiono odczyt nazw salonów na listach znajomych i obserwowanych graczy.
 
 > [!IMPORTANT]
 > Mod nie zapewnia jeszcze pełnej dostępności całej gry. Obsługa poszczególnych ekranów może być częściowa, a po aktualizacji Tekken 8 wymagane może być dostosowanie punktów integracji.
@@ -14,7 +14,7 @@ Wersja 1.8.103 dodaje odczyt zaznaczonych wiadomości historii czatu otwieranej 
 ## Wymagania
 
 - Windows 64-bit;
-- Tekken 8 ze Steam — build **26651490**;
+- Tekken 8 ze Steam — build **27234463**;
 - uruchomiony czytnik ekranu **NVDA**;
 - zgodna 64-bitowa biblioteka NVDA Controller Client umieszczona obok moda (`nvda64.dll`, `nvdaControllerClient.dll` albo `nvdaControllerClient64.dll`).
 
@@ -22,11 +22,11 @@ Mod potrafi również użyć `Tolk.dll` jako zapasowego mechanizmu mowy. Paczka 
 
 ### Obsługiwany plik gry
 
-- Steam build: `26651490`.
-- PE timestamp: `0x6AF749A0`; SizeOfImage: `0x0A79B000`.
-- SHA-256 `Polaris-Win64-Shipping.exe`: `B1B39950FB7C8CFFA60FD8F51D4BD087D561BB78258E530106F884BB69A6456E`.
+- Steam build: `27234463`.
+- PE timestamp: `0x6B180FFF`; SizeOfImage: `0x0A7B0000`.
+- SHA-256 `Polaris-Win64-Shipping.exe`: `40143996CF07FBDC9232DFB9470F88B4EF5B9AF3035C8AA48B358D11125AE305`.
 
-Wydanie 1.8.103 jest przeznaczone dla powyższego buildu. Starsze wydania moda mają inne adresy przechwyceń i nie obsługują tej aktualizacji. Mod nadal sprawdza tożsamość buildu oraz bajty i cele poszczególnych wywołań; nie wyłączono zabezpieczeń zgodności.
+Wydanie 1.8.104 jest przeznaczone dla powyższego buildu. Starsze wydania moda mają inne adresy przechwyceń i nie obsługują tej aktualizacji. Mod nadal sprawdza tożsamość buildu oraz bajty i cele poszczególnych wywołań; nie wyłączono zabezpieczeń zgodności.
 
 ## Instalacja
 
